@@ -7,9 +7,9 @@ data "aws_iam_policy_document" "app" {
     resources = ["${aws_s3_bucket.public_images.arn}/property-images/*"]
   }
   statement {
-    sid       = "PrivateDocuments"
-    effect    = "Allow"
-    actions   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+    sid     = "PrivateDocuments"
+    effect  = "Allow"
+    actions = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
     resources = [
       "${aws_s3_bucket.private_documents.arn}/landlord-identity/*",
       "${aws_s3_bucket.private_documents.arn}/disputes/*",

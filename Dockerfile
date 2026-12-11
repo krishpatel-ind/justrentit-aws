@@ -10,6 +10,12 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# Build-time placeholders only (db.js throws at import without MONGODB_URI).
+# Real values are injected at runtime; these never reach the runner stage.
+ENV MONGODB_URI=mongodb://localhost:27017/justrentit-build \
+    NEXTAUTH_SECRET=build-only-placeholder \
+    NEXTAUTH_URL=http://localhost:3000 \
+    ADMIN_TOKEN_SECRET=build-only-placeholder
 RUN npm run build
 
 # ---- runtime (standalone output, non-root) ----
