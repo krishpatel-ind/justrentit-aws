@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://justrent-it.vercel.app/sitemap.xml

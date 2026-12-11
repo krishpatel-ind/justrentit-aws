@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      # Inside compose, Mongo is the "mongo" service, not localhost.
+      # Remove this override if MONGODB_URI points to MongoDB Atlas.
+      MONGODB_URI: mongodb://mongo:27017/justrentit
+    depends_on:
+      - mongo
+    restart: unless-stopped
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+volumes:
+  mongo-data:

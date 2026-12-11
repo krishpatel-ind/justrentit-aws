@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      MONGODB_URI: mongodb://localhost:27017/justrentit-ci
+      NEXTAUTH_SECRET: ci-dummy-secret-not-real
+      NEXTAUTH_URL: http://localhost:3000
+      ADMIN_TOKEN_SECRET: ci-dummy-secret-not-real
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Docker build
+        run: docker build -t justrentit:ci .
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive terraform
+      - name: Terraform validate (no backend, no AWS calls)
+        working-directory: terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
