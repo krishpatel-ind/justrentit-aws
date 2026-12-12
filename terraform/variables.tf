@@ -39,3 +39,38 @@ variable "monthly_budget_usd" {
   type        = number
   default     = 5
 }
+
+variable "enable_ec2" {
+  description = "Create the EC2 app server (t3.micro + Docker). COST: ~$12-13/mo from credits while running, ~$1.60/mo stopped (EBS only). Default false = no compute cost."
+  type        = bool
+  default     = false
+}
+
+variable "instance_type" {
+  description = "EC2 instance type for the app server. t3.micro (2 vCPU burstable, 1GB RAM) is enough for the demo; Docker build may be slow but works."
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "admin_cidr" {
+  description = "Your public IP as /32 for SSH, e.g. 203.0.113.7/32. Default placeholder matches nobody. NEVER use 0.0.0.0/0. SSM Session Manager works without SSH."
+  type        = string
+  default     = "127.0.0.1/32"
+
+  validation {
+    condition     = var.admin_cidr != "0.0.0.0/0"
+    error_message = "admin_cidr must not be 0.0.0.0/0 — SSH must never be open to the world. Use your own IP as /32."
+  }
+}
+
+variable "key_pair_name" {
+  description = "Optional existing EC2 key pair name for SSH. Empty = no SSH key; use SSM Session Manager instead (recommended)."
+  type        = string
+  default     = ""
+}
+
+variable "enable_elastic_ip" {
+  description = "Attach an Elastic IP for a stable public address. COST WARNING: ~$3.60/mo, charged even when instance is stopped. Default false."
+  type        = bool
+  default     = false
+}
