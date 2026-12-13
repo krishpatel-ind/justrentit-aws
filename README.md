@@ -14,34 +14,12 @@ Terraform · GitHub Actions
 > on 2026-12-12 — EC2 t3.micro running the Dockerized app with an IAM  
 > role, S3 + CloudFront image delivery, and a $5 budget alarm. The instance is stopped when idle to save credits
 > 
-> (~1.60/month disk vs ~$12–13/month running),so the demo URL is not always up.
+> (~$1.60/month disk vs ~$12–13/month running),so the demo URL is not always up.
 
 ## Architecture
 
 ```
-                         ┌──────────────────────────────┐
-   Browser ──HTTPS──────▶│  Next.js app (Docker)        │
-                         │  pages + API routes          │
-                         └──────┬───────────────┬───────┘
-                                │               │
-                          MongoDB          AWS SDK (IAM role)
-                                                │
-                    ┌───────────────────────────┴───────────────────┐
-                    ▼                                               ▼
-        ┌───────────────────────┐                       ┌───────────────────────┐
-        │ S3 public-images      │                       │ S3 private-documents  │
-        │ (private bucket)      │                       │ (private bucket)      │
-        │ property-images/*     │                       │ landlord-identity/*   │
-        └──────────┬────────────┘                       │ disputes/*            │
-                   │ Origin Access Control              └──────────┬────────────┘
-                   ▼                                               │ presigned URL
-        ┌───────────────────────┐                                  │ (5 min, after
-        │ CloudFront (CDN)      │                                  │  auth check)
-        │ property photos only  │                                  ▼
-        └───────────────────────┘                              Browser
 
-   Terraform provisions buckets + CloudFront + IAM policy + log group.
-   GitHub Actions runs lint, build, Docker build, terraform validate.
 ```
 
 ## Security design
@@ -106,3 +84,5 @@ domain, Razorpay, SMTP email, and Twilio.
   with Docker Compose for local MongoDB.
 - Wrote Terraform for S3, CloudFront, IAM least-privilege, and CloudWatch,
   with GitHub Actions CI running lint, build, Docker, and Terraform validation.
+
+
