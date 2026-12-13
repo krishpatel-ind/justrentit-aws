@@ -7,7 +7,7 @@
 # Elastic IP is attached). Stop it during breaks to save credits.
 #
 # Secrets: NEVER put app secrets in user_data or Terraform variables —
-# user_data is visible in the EC2 console and stored in state. Krish
+# user_data is visible in the EC2 console and stored in state. The operator
 # creates /opt/justrentit/.env manually on the instance (SSM Session
 # Manager or SSH). S3 access comes from the IAM instance role, so no
 # AWS access keys exist on the server at all.
@@ -59,7 +59,7 @@ resource "aws_security_group" "app" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # SSH only from Krish's own IP. Default admin_cidr is a placeholder that
+  # SSH only from the operator's own IP. Default admin_cidr is a placeholder that
   # matches nobody; set -var="admin_cidr=<your.public.ip>/32" to enable.
   # Preferred access is SSM Session Manager (no SSH needed at all).
   ingress {
@@ -102,7 +102,7 @@ resource "aws_iam_role_policy_attachment" "app_s3" {
   policy_arn = aws_iam_policy.app.arn
 }
 
-# Lets Krish open a shell via SSM Session Manager (no SSH key, no open 22).
+# Lets the operator open a shell via SSM Session Manager (no SSH key, no open 22).
 resource "aws_iam_role_policy_attachment" "ssm_core" {
   count      = var.enable_ec2 ? 1 : 0
   role       = aws_iam_role.app_ec2[0].name

@@ -8,7 +8,7 @@ export default function handler(req, res) {
     // Clear the admin_token cookie
     const cookie = serialize('admin_token', '', {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: (process.env.NEXTAUTH_URL || '').startsWith('https://'), // Secure only on HTTPS; browsers drop Secure cookies over plain HTTP (e.g. EC2 demo)
         expires: new Date(0), // Expire immediately
         sameSite: 'lax',
         path: '/'

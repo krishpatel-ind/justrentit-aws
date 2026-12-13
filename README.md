@@ -10,22 +10,15 @@ Terraform infrastructure, and GitHub Actions CI.
 NextAuth · Razorpay · Tailwind CSS · AWS S3 + CloudFront · Docker ·
 Terraform · GitHub Actions
 
-> ****Deployment status:**** Deployed and verified live on AWS (ap-southeast-2)  
-> on 2026-12-12 — EC2 t3.micro running the Dockerized app with an IAM  
-> role, S3 + CloudFront image delivery, and a $5 budget alarm. The instance is stopped when idle to save credits
-> 
-> (~$1.60/month disk vs ~$12–13/month running),so the demo URL is not always up.
+> **Deployment status:** Deployed and verified live on AWS (ap-southeast-2)
+> on 2026-12-12 — EC2 t3.micro running the Dockerized app with an IAM
+> role, S3 + CloudFront image delivery, and a $5 budget alarm. The
+> instance is stopped when idle to save credits (~$1.60/month disk
+> vs ~$12-13/month running), so the demo URL is not always up.
 
 ## Architecture
 
 ![JustRentIt AWS Architecture](docs/architecture.png)
-
-
-
-
-```
-
-```
 
 ## Security design
 
@@ -77,17 +70,4 @@ into `.env.local`. Verify account service availability and cost before
 All names are documented with placeholders in [`.env.example`](.env.example):
 database, NextAuth/admin secrets, AWS region + bucket names + CloudFront
 domain, Razorpay, SMTP email, and Twilio.
-
-## Resume bullets
-
-- Transformed a Next.js rental marketplace into a cloud-native project:
-  private S3 storage split by data sensitivity, CloudFront + Origin Access
-  Control for image delivery, presigned URLs for identity/dispute documents.
-- Hardened upload and admin authentication (role checks, magic-byte file
-  validation, rate limiting, HMAC-signed admin tokens) after a security audit.
-- Containerized the app (multi-stage Docker, standalone output, non-root)
-  with Docker Compose for local MongoDB.
-- Wrote Terraform for S3, CloudFront, IAM least-privilege, and CloudWatch,
-  with GitHub Actions CI running lint, build, Docker, and Terraform validation.
-
 

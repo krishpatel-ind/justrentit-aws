@@ -3,6 +3,7 @@ import Admin from "../../../models/Admin";
 import bcrypt from "bcryptjs";
 import { serialize } from "cookie";
 import rateLimit from "../../../utils/rateLimit";
+import { getClientIp } from "../../../utils/clientIp";
 import { createAdminToken } from "../../../utils/adminAuth";
 
 const limiter = rateLimit({
@@ -14,7 +15,7 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed' });
 
     try {
-        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+        const ip = getClientIp(req);
         await limiter.check(5, ip); // 5 login attempts per minute
     } catch {
         return res.status(429).json({ message: "Too many login attempts. Please try again later." });
@@ -42,7 +43,7 @@ export default async function handler(req, res) {
         const token = createAdminToken(admin);
         const cookie = serialize('admin_token', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: (process.env.NEXTAUTH_URL || '').startsWith('https://'), // Secure only on HTTPS; browsers drop Secure cookies over plain HTTP (e.g. EC2 demo)
             maxAge: 12 * 60 * 60, // matches signed-token expiry
             sameSite: 'lax', // Lax is better for top-level navigations
             path: '/'

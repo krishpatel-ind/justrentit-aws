@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "../../utils/authOptions";
 import { getVerifiedAdmin } from "../../utils/adminAuth";
 import rateLimit from "../../utils/rateLimit";
+import { getClientIp } from "../../utils/clientIp";
 import { uploadFileToS3 } from "../../lib/s3";
 
 export const config = { api: { bodyParser: false } };
@@ -35,7 +36,7 @@ function magicBytesMatch(filepath, mimetype) {
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ message: "Method not allowed" });
 
-    const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
+    const ip = getClientIp(req);
     try { await limiter.check(20, `upload:${ip}`); }
     catch { return res.status(429).json({ message: "Too many uploads. Please try again later." }); }
 

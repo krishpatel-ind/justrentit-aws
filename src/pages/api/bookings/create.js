@@ -5,6 +5,7 @@ import Booking from "../../../models/Booking";
 import crypto from "crypto";
 import { addMonths, format } from "date-fns";
 import rateLimit from "../../../utils/rateLimit";
+import { getClientIp } from "../../../utils/clientIp";
 
 const limiter = rateLimit({
     interval: 60 * 1000,
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+        const ip = getClientIp(req);
         await limiter.check(5, ip); // Limit to 5 bookings per minute per IP
     } catch {
         return res.status(429).json({ message: "Too many booking requests. Please try again later." });

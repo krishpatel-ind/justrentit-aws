@@ -4,6 +4,7 @@ import { generateOTP, hashOTP, verifyOTP } from "../../../lib/otp";
 import { sendEmail, getEmailTemplate } from "../../../lib/email";
 import bcrypt from "bcryptjs";
 import rateLimit from "../../../utils/rateLimit";
+import { getClientIp } from "../../../utils/clientIp";
 
 const limiter = rateLimit({
     interval: 60 * 1000,
@@ -16,7 +17,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown';
+        const ip = getClientIp(req);
         await limiter.check(5, ip);
     } catch {
         return res.status(429).json({ error: "Too many requests. Please try again later." });
