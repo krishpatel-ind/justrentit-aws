@@ -18,6 +18,11 @@ Terraform · GitHub Actions
 
 ## Architecture
 
+![JustRentIt AWS Architecture](docs/architecture.png)
+
+
+
+
 ```
 
 ```
