@@ -10,10 +10,11 @@ Terraform infrastructure, and GitHub Actions CI.
 NextAuth · Razorpay · Tailwind CSS · AWS S3 + CloudFront · Docker ·
 Terraform · GitHub Actions
 
-> **Honest status:** the application code, Docker setup, Terraform
-> configuration, and CI pipeline are complete and build-tested locally.
-> AWS resources have **not** been provisioned yet — the AWS account/plan
-> decision is pending, so `terraform apply` has intentionally not been run.
+> ****Deployment status:**** Deployed and verified live on AWS (ap-southeast-2)  
+> on 2026-12-12 — EC2 t3.micro running the Dockerized app with an IAM  
+> role, S3 + CloudFront image delivery, and a $5 budget alarm. The instance is stopped when idle to save credits
+> 
+> (~1.60/month disk vs ~$12–13/month running),so the demo URL is not always up.
 
 ## Architecture
 
